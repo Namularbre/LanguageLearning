@@ -8,10 +8,7 @@ import com.sazerat.languagelearning.core.domain.repository.LessonRepository
 import com.sazerat.languagelearning.core.testing.MainDispatcherRule
 import com.sazerat.languagelearning.feature.grammar.detail.LessonDetailUiState
 import com.sazerat.languagelearning.feature.grammar.detail.LessonDetailViewModel
-import com.sazerat.languagelearning.feature.grammar.list.LessonListUiState
-import com.sazerat.languagelearning.feature.grammar.list.LessonListViewModel
 import com.sazerat.languagelearning.feature.grammar.navigation.LessonDetail
-import com.sazerat.languagelearning.feature.grammar.navigation.LessonList
 import com.sazerat.languagelearning.speech.api.SpeakResult
 import com.sazerat.languagelearning.speech.api.SpeechError
 import com.sazerat.languagelearning.speech.api.SpeechRate
@@ -44,24 +41,6 @@ class LessonViewModelsTest {
 
     private val lesson = previewLessons.first()
     private val example = lesson.sections.first().examples.first()
-
-    @Test
-    fun `list shows the lessons of the language in the route`() = runTest {
-        val viewModel = LessonListViewModel(SavedStateHandle(mapOf(LessonList.LANGUAGE_CODE_KEY to "ro-RO")), repository)
-
-        val state = viewModel.uiState.first { it is LessonListUiState.Success }
-
-        assertEquals(LessonListUiState.Success(previewLessons), state)
-    }
-
-    @Test
-    fun `list is empty for a language without lessons`() = runTest {
-        val viewModel = LessonListViewModel(SavedStateHandle(mapOf(LessonList.LANGUAGE_CODE_KEY to "xx-TEST")), repository)
-
-        val state = viewModel.uiState.first { it is LessonListUiState.Success }
-
-        assertEquals(LessonListUiState.Success(emptyList()), state)
-    }
 
     @Test
     fun `detail shows the lesson of the route`() = runTest {

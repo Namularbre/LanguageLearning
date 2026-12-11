@@ -1,6 +1,5 @@
 <resources>
     <string name="feature_pronunciation_list_title">Pronunție — %1$s</string>
-    <string name="feature_pronunciation_list_empty">Deocamdată nu există exerciții pentru această limbă.</string>
     <string name="feature_pronunciation_not_found">Acest exercițiu nu există.</string>
     <string name="feature_pronunciation_instructions">Instrucțiuni</string>
     <string name="feature_pronunciation_items">De exersat</string>
