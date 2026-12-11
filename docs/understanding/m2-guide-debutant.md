@@ -154,7 +154,7 @@ Le champ `coverUrl` vient du JSON et passe par `PackText` → `ReadingText` → 
 | Changer de serveur | `NetworkModule.kt` | `CONTENT_BASE_URL` (doit finir par `/`) |
 | Synchroniser plus souvent | `ContentSync.kt` | `1, TimeUnit.DAYS` → `15, TimeUnit.MINUTES` (minimum Android) |
 | Ne télécharger que le roumain | `ContentSyncWorker.kt` | `LANGUAGES = listOf("ro-RO")` |
-| Synchroniser même en données mobiles payantes : non | `ContentSync.kt` | `NetworkType.CONNECTED` → `NetworkType.UNMETERED` (wifi seulement) |
+| Synchroniser seulement en wifi | `ContentSync.kt` | `NetworkType.CONNECTED` → `NetworkType.UNMETERED` (wifi seulement) |
 | Changer le texte de la notification | `app/src/main/res/values*/strings.xml` | `notification_new_content_*` |
 | Agrandir les images | `TextCover.kt` | `52.dp` → `72.dp` |
 | Images rondes | `TextCover.kt` | `.clip(CircleShape)` (import `androidx.compose.foundation.shape.CircleShape`) |
