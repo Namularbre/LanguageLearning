@@ -104,7 +104,11 @@ class LibraryViewModelTest {
 
     @Test
     fun `pronunciation is offered only with the pronunciation help`() = runTest {
-        assertEquals(listOf(LibrarySection.TEXTS, LibrarySection.LESSONS), viewModel.successState().sections)
+        preferences.setPronunciationHelp(false)
+        assertEquals(
+            listOf(LibrarySection.TEXTS, LibrarySection.LESSONS),
+            viewModel.successState { LibrarySection.PRONUNCIATION !in it.sections }.sections,
+        )
 
         preferences.setPronunciationHelp(true)
         viewModel.onSectionSelected(LibrarySection.PRONUNCIATION)

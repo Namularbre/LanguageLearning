@@ -21,8 +21,8 @@ public data class UserPreferences(
     /** `null` until chosen during onboarding. */
     val learningLanguage: LanguageCode? = null,
     val dailyGoal: DailyGoal = DailyGoal.Default,
-    /** Shows IPA, pronunciation notes and exercises (spec §7). */
-    val pronunciationHelp: Boolean = false,
+    /** Shows IPA, pronunciation notes and exercises (spec §7). On by default: the setting is easy to miss. */
+    val pronunciationHelp: Boolean = true,
     val onboardingDone: Boolean = false,
 ) {
     /** The language being learnt; Romanian, the main content (spec §1), until one is chosen. */

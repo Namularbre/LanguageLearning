@@ -24,7 +24,7 @@ class DataStoreUserPreferencesRepository(private val dataStore: DataStore<Prefer
             learningLanguage = prefs[LEARNING_LANGUAGE]?.let(::LanguageCode),
             // An unknown name (a goal removed in a later version) falls back to the default.
             dailyGoal = DailyGoal.entries.find { it.name == prefs[DAILY_GOAL] } ?: DailyGoal.Default,
-            pronunciationHelp = prefs[PRONUNCIATION_HELP] ?: false,
+            pronunciationHelp = prefs[PRONUNCIATION_HELP] ?: true,
             onboardingDone = prefs[ONBOARDING_DONE] ?: false,
         )
     }

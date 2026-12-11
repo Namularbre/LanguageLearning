@@ -69,6 +69,7 @@ class ReaderViewModelTest {
 
     @Test
     fun `tapping a word opens its sheet with the base form and the sentence`() = runTest {
+        preferences.setPronunciationHelp(false)
         val viewModel = viewModel()
         viewModel.successState()
 
