@@ -44,6 +44,8 @@ data class TextItem(
     val minutes: Int,
     val comprehension: Int,
     val isRead: Boolean,
+    /** Address of the cover image, `null` when the text has none (TextCover.kt). */
+    val coverUrl: String? = null,
 )
 
 sealed interface LibraryUiState {
@@ -114,6 +116,7 @@ class LibraryViewModel @Inject constructor(
                 minutes = text.minutes,
                 comprehension = text.comprehension(content.statuses),
                 isRead = text.id in content.readTexts,
+                coverUrl = text.coverUrl,
             )
         }
         val inLevel = textItems.filter { level == null || it.level == level }.sortedWith(compareBy({ it.level }, { it.minutes }))
