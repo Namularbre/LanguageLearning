@@ -2,9 +2,11 @@ package com.sazerat.languagelearning.di
 
 import android.content.Context
 import com.sazerat.languagelearning.core.data.SystemClock
+import com.sazerat.languagelearning.core.data.database.DownloadedPackDao
 import com.sazerat.languagelearning.core.data.database.LanguageLearningDatabase
 import com.sazerat.languagelearning.core.data.repository.DataStoreUserPreferencesRepository
 import com.sazerat.languagelearning.core.data.pack.BundledPacks
+import com.sazerat.languagelearning.core.data.pack.OfflineFirstPacks
 import com.sazerat.languagelearning.core.data.repository.InMemoryPronunciationRepository
 import com.sazerat.languagelearning.core.data.repository.PackLessonRepository
 import com.sazerat.languagelearning.core.data.repository.PackLexiconRepository
@@ -31,7 +33,8 @@ import javax.inject.Singleton
 
 /**
  * Chooses which implementation backs each repository interface. Only `:app` does this (spec §11.1).
- * Texts, lexicon and lessons come from the language packs shipped in the APK; pronunciation exercises
+ * Texts, lexicon and lessons come from the language packs: downloaded ones in Room, otherwise the ones
+ * shipped in the APK (OfflineFirstPacks, M2); pronunciation exercises
  * are still in-memory samples. The learner's progress is in Room and the preferences in DataStore.
  */
 @Module
@@ -56,17 +59,28 @@ object DataModule {
     @Singleton
     fun provideBundledPacks(@ApplicationContext context: Context): BundledPacks = BundledPacks(context.assets)
 
+    // Used by ContentSyncWorker to store the downloaded packs.
+    @Provides
+    fun provideDownloadedPackDao(database: LanguageLearningDatabase): DownloadedPackDao = database.downloadedPackDao()
+
+    // M2, offline first: the screens read Room (downloaded packs), with the APK packs as fallback.
+    // The three repositories below did not change: they only receive another Flow of packs.
     @Provides
     @Singleton
-    fun provideLessonRepository(packs: BundledPacks): LessonRepository = PackLessonRepository(packs.all)
+    fun provideOfflineFirstPacks(bundled: BundledPacks, downloadedPackDao: DownloadedPackDao): OfflineFirstPacks =
+        OfflineFirstPacks(bundled, downloadedPackDao)
 
     @Provides
     @Singleton
-    fun provideTextRepository(packs: BundledPacks): TextRepository = PackTextRepository(packs.all)
+    fun provideLessonRepository(packs: OfflineFirstPacks): LessonRepository = PackLessonRepository(packs.all)
 
     @Provides
     @Singleton
-    fun provideLexiconRepository(packs: BundledPacks): LexiconRepository = PackLexiconRepository(packs.all)
+    fun provideTextRepository(packs: OfflineFirstPacks): TextRepository = PackTextRepository(packs.all)
+
+    @Provides
+    @Singleton
+    fun provideLexiconRepository(packs: OfflineFirstPacks): LexiconRepository = PackLexiconRepository(packs.all)
 
     @Provides
     @Singleton
