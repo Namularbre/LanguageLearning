@@ -17,4 +17,10 @@
         <item quantity="one">%1$d review due</item>
         <item quantity="other">%1$d reviews due</item>
     </plurals>
+    <string name="feature_settings_notifications">Notifications</string>
+    <string name="feature_settings_notifications_description">Get a notification when new texts have been downloaded. The app works the same without it.</string>
+    <string name="feature_settings_notifications_allow">Allow notifications</string>
+    <string name="feature_settings_notifications_on">Notifications are on.</string>
+    <string name="feature_settings_notifications_refused">Notifications are refused. You can turn them on again in the Android settings.</string>
+    <string name="feature_settings_notifications_open_settings">Open the settings</string>
 </resources>

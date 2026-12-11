@@ -100,6 +100,8 @@ internal fun SettingsContent(
                         Switch(checked = uiState.pronunciationHelp, onCheckedChange = onPronunciationHelpChange)
                     }
                 }
+                // M2: the runtime permission (NotificationPermissionCard.kt).
+                NotificationPermissionCard()
             }
         }
     }

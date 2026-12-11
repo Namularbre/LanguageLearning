@@ -4,6 +4,9 @@
 
     <!-- Download the language packs (core/network). A "normal" permission: granted at install, no dialog. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- "New texts downloaded" notification (sync/ContentNotifications.kt). A "dangerous" permission:
+         the user must also accept it at runtime, from the Settings screen. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".LanguageLearningApplication"
