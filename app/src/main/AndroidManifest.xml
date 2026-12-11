@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Download the language packs (core/network). A "normal" permission: granted at install, no dialog. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".LanguageLearningApplication"
         android:allowBackup="true"
