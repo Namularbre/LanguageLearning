@@ -21,7 +21,7 @@ object NetworkModule {
      * To use another server (e.g. the FastAPI of the content project), change only this line.
      */
     private const val CONTENT_BASE_URL =
-        "https://raw.githubusercontent.com/Namularbre/languagelearningcontentgeneration/master/"
+        "https://raw.githubusercontent.com/Namularbre/languagelearningcontentgeneration/main/"
 
     @Provides
     @Singleton
