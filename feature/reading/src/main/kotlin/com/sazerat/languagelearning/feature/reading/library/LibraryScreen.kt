@@ -98,13 +98,11 @@ internal fun LibraryContent(
                 item(key = "filters") { Filters(uiState, onSectionSelected, onLevelSelected, onHideReadChange) }
                 when (uiState.section) {
                     LibrarySection.TEXTS -> texts(uiState, onTextClick)
-                    LibrarySection.LESSONS -> items(uiState.lessons, key = { it.id.value }) { lesson ->
-                        SimpleRow(
-                            overline = stringResource(R.string.feature_reading_lesson_number, lesson.order),
-                            title = lesson.title.localized(),
-                            supporting = lesson.summary.localized(),
-                            onClick = { onLessonClick(lesson.id) },
-                        )
+                    LibrarySection.LESSONS -> {
+                        if (uiState.lessons.isEmpty()) {
+                            noContentMessage()
+                        }
+                        lessons(uiState, onLessonClick)
                     }
                     LibrarySection.PRONUNCIATION -> items(uiState.exercises, key = { it.id.value }) { exercise ->
                         SimpleRow(
@@ -183,6 +181,9 @@ private fun HideReadCheckbox(checked: Boolean, onCheckedChange: (Boolean) -> Uni
 }
 
 private fun LazyListScope.texts(uiState: LibraryUiState.Success, onTextClick: (TextId) -> Unit) {
+    if (uiState.texts.isEmpty() && !uiState.hideRead) {
+        noContentMessage()
+    }
     if (uiState.texts.isEmpty() && uiState.hideRead) {
         item(key = "all-read") {
             Text(
@@ -196,6 +197,33 @@ private fun LazyListScope.texts(uiState: LibraryUiState.Success, onTextClick: (T
     }
     items(uiState.texts, key = { it.id.value }) { text ->
         TextRow(text, isSuggested = text.id == uiState.suggestedTextId, onClick = { onTextClick(text.id) })
+    }
+}
+
+private fun LazyListScope.lessons(uiState: LibraryUiState.Success, onLessonClick: (LessonId) -> Unit) {
+    items(uiState.lessons, key = { it.id.value }) { lesson ->
+        SimpleRow(
+            overline = stringResource(R.string.feature_reading_lesson_number, lesson.order),
+            title = lesson.title.localized(),
+            supporting = lesson.summary.localized(),
+            onClick = { onLessonClick(lesson.id) },
+        )
+    }
+}
+
+/**
+ * Shown when nothing was downloaded yet (M2: the APK ships no content). The sync starts by itself
+ * as soon as the phone is online (ContentSyncWorker), then the list fills in without a restart.
+ */
+private fun LazyListScope.noContentMessage() {
+    item(key = "no-content") {
+        Text(
+            stringResource(R.string.feature_reading_no_content),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
