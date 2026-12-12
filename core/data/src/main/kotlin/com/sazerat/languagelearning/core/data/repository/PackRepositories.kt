@@ -14,8 +14,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 // Repositories serving the content of language packs. They take a Flow of packs, so the source can
-// change without touching them: bundled packs today (`BundledPacks`), packs stored in Room in M2,
-// a hand-made list in tests.
+// change without touching them: packs downloaded into Room since M2 (`DownloadedPacks`), a hand-made
+// list in tests.
 
 /** Texts of the Library, from the packs. */
 class PackTextRepository(private val packs: Flow<List<ContentPack>>) : TextRepository {
