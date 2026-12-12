@@ -15,4 +15,6 @@ public interface UserPreferencesRepository {
     public suspend fun setPronunciationHelp(enabled: Boolean)
 
     public suspend fun setOnboardingDone()
+
+    public suspend fun setReminderHour(hour: Int)
 }
