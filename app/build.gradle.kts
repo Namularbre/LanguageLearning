@@ -33,14 +33,26 @@ dependencies {
     // Only :app sees implementations and binds them with Hilt (spec §11.1).
     implementation(projects.core.domain)
     implementation(projects.core.data)
+    implementation(projects.core.network)
     implementation(projects.core.ui)
     implementation(projects.speech.android)
 
     implementation(projects.feature.pronunciation)
     implementation(projects.feature.grammar)
+    implementation(projects.feature.reading)
     implementation(projects.feature.session)
+    implementation(projects.feature.srs)
+    implementation(projects.feature.settings)
+    implementation(projects.feature.dashboard)
+    implementation(projects.feature.onboarding)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+
+    // M2: offline-first sync of the packs (sync/ContentSyncWorker.kt).
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
 }

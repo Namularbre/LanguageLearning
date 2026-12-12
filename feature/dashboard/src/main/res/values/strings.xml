@@ -1,0 +1,28 @@
+<resources>
+    <string name="feature_dashboard_title">Progress</string>
+    <string name="feature_dashboard_settings">Settings</string>
+    <string name="feature_dashboard_known_words">Known words</string>
+    <string name="feature_dashboard_in_review">In review</string>
+    <string name="feature_dashboard_streak">Day streak</string>
+    <string name="feature_dashboard_comprehension">You understand about %1$d%% of a text at level %2$s.</string>
+    <string name="feature_dashboard_known_words_chart">Known words, last 30 days</string>
+    <plurals name="feature_dashboard_known_words_today">
+        <item quantity="one">%1$d known word today</item>
+        <item quantity="other">%1$d known words today</item>
+    </plurals>
+    <string name="feature_dashboard_calendar">Regularity, last 5 weeks</string>
+    <string name="feature_dashboard_calendar_description">Days active: %1$d/%2$d</string>
+    <string name="feature_dashboard_all_languages">All languages</string>
+    <plurals name="feature_dashboard_all_known_words">
+        <item quantity="one">%1$d known word in total</item>
+        <item quantity="other">%1$d known words in total</item>
+    </plurals>
+    <plurals name="feature_dashboard_all_streak">
+        <item quantity="one">%1$d day in a row, all languages together</item>
+        <item quantity="other">%1$d days in a row, all languages together</item>
+    </plurals>
+    <plurals name="feature_dashboard_language_known_words">
+        <item quantity="one">%1$d word</item>
+        <item quantity="other">%1$d words</item>
+    </plurals>
+</resources>
