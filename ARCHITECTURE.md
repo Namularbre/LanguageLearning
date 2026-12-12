@@ -98,7 +98,7 @@ Every screen follows the same pattern (example: `feature/grammar/.../detail/`):
 
 ## 4. Navigation
 
-- **Type-safe** routes. Tabs: `Today`, `Library`, `Review`, `Progress`. Others: `Onboarding`, `Settings`, `Reader(textId)`, `LessonDetail(lessonId)`, `PronunciationDetail(exerciseId)`. The old `LessonList` and `PronunciationList` routes are still registered but nothing opens them.
+- **Type-safe** routes. Tabs: `Today`, `Library`, `Review`, `Progress`. Others: `Onboarding`, `Settings`, `Reader(textId)`, `LessonDetail(lessonId)`, `PronunciationDetail(exerciseId)`. The lists of lessons and of pronunciation exercises are sections of the Library.
 - `:app` assembles them in [`LanguageLearningNavHost.kt`](app/src/main/kotlin/com/sazerat/languagelearning/navigation/LanguageLearningNavHost.kt), with the bottom bar (shown on tab destinations only). The **list of languages** offered is also declared there.
 - Switching tab pops back to the start destination and saves / restores each tab's state (except Review, which always starts a fresh session).
 - The start destination is `Onboarding` until `onboardingDone` is saved in DataStore; `MainActivity` waits for that value before drawing the graph.
