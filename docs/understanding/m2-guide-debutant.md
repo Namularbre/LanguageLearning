@@ -22,7 +22,7 @@ Comparaisons avec C# partout où c'est possible.
  ─────────────────────────                          ─────────────────────────────────────────
  packs/ro-RO.json  ──Retrofit──►  ContentSyncWorker ──écrit──►  Room (table downloaded_pack)
  covers/park.png                  (WorkManager,                       │
-        │                          1×/jour, avec réseau)              │ lit
+        │                          1×/jour, en wifi)                  │ lit
         │                                                             ▼
         │                                        DownloadedPacks : lit les packs de Room
         │                                                             │
@@ -30,7 +30,7 @@ Comparaisons avec C# partout où c'est possible.
         └──────────────Coil─────────────────────────────►  Écrans (Bibliothèque, Lecteur…)
 ```
 
-Idée clé, **offline first** : les écrans ne parlent **jamais** au réseau. Ils lisent la base de données locale (Room), qui est **la seule source** de contenu. Le réseau sert seulement à remplir cette base, en arrière-plan. Résultat : sans réseau, l'app marche pareil avec le contenu déjà téléchargé. L'APK ne contient aucun texte : avant le premier téléchargement, la Bibliothèque affiche « connectez-vous à Internet ».
+Idée clé, **offline first** : les écrans ne parlent **jamais** au réseau. Ils lisent la base de données locale (Room), qui est **la seule source** de contenu. Le réseau sert seulement à remplir cette base, en arrière-plan. Résultat : sans réseau, l'app marche pareil avec le contenu déjà téléchargé. L'APK ne contient aucun texte : avant le premier téléchargement, la Bibliothèque affiche « connectez-vous au wifi ».
 
 ## 3. Les notions de Kotlin à connaître pour lire ce code
 
@@ -108,7 +108,11 @@ data class DownloadedPackEntity(
 
 Les deux paramètres marqués `@Assisted` sont fournis par WorkManager, les autres (`contentApi`, `packDao`) par Hilt.
 
-**`app/.../sync/ContentSync.kt`**, la planification : tous les jours, seulement avec réseau (`NetworkType.CONNECTED`), réessai avec un délai qui double (1 min, 2, 4…). `enqueueUniquePeriodicWork` + `KEEP` : si le travail est déjà planifié, on n'en ajoute pas un deuxième.
+**`app/.../sync/ContentSync.kt`**, la planification : tous les jours, **seulement en wifi** (`NetworkType.UNMETERED`, « réseau non facturé » : jamais les données mobiles), réessai avec un délai qui double (1 min, 2, 4…). Aucune contrainte de batterie : le téléchargement est petit et passe au plus une fois par jour.
+
+**Et quand l'app est fermée ?** Oui, WorkManager peut lancer le travail même app fermée : c'est son rôle. Mais c'est Android qui décide du moment exact. Il regroupe les travaux de toutes les apps pour réveiller le téléphone le moins possible (mode « Doze »). Une synchro par jour, en wifi, qui dure quelques secondes, ne se voit pas sur la batterie.
+
+**Pourquoi un délai exponentiel ?** Si le serveur ou le wifi a un problème, réessayer toutes les 10 secondes vide la batterie et surcharge le serveur pour rien. En doublant le délai, on réessaie vite pour une petite coupure, puis de plus en plus rarement si la panne dure. L'autre choix de WorkManager est `BackoffPolicy.LINEAR` : le délai augmente d'une valeur fixe (1 min, 2, 3, 4…). `enqueueUniquePeriodicWork` + `KEEP` : si le travail est déjà planifié, on n'en ajoute pas un deuxième.
 
 **`LanguageLearningApplication.kt`** : au démarrage de l'app, crée le canal de notification et planifie la synchro. Le code `Configuration.Provider` sert à donner à WorkManager la « fabrique » de Hilt, pour qu'il puisse injecter les dépendances du worker. C'est pour ça que `AndroidManifest.xml` désactive le démarrage automatique de WorkManager.
 
@@ -156,7 +160,8 @@ Le champ `coverUrl` vient du JSON et passe par `PackText` → `ReadingText` → 
 | Changer de serveur | `NetworkModule.kt` | `CONTENT_BASE_URL` (doit finir par `/`) |
 | Synchroniser plus souvent | `ContentSync.kt` | `1, TimeUnit.DAYS` → `15, TimeUnit.MINUTES` (minimum Android) |
 | Ne télécharger que le roumain | `ContentSyncWorker.kt` | `LANGUAGES = listOf("ro-RO")` |
-| Synchroniser seulement en wifi | `ContentSync.kt` | `NetworkType.CONNECTED` → `NetworkType.UNMETERED` (wifi seulement) |
+| Synchroniser aussi en données mobiles | `ContentSync.kt` | `NetworkType.UNMETERED` → `NetworkType.CONNECTED` |
+| Réessayer avec un délai linéaire | `ContentSync.kt` | `BackoffPolicy.EXPONENTIAL` → `BackoffPolicy.LINEAR` |
 | Changer le texte de la notification | `app/src/main/res/values*/strings.xml` | `notification_new_content_*` |
 | Agrandir les images | `TextCover.kt` | `52.dp` → `72.dp` |
 | Images rondes | `TextCover.kt` | `.clip(CircleShape)` (import `androidx.compose.foundation.shape.CircleShape`) |
@@ -164,7 +169,7 @@ Le champ `coverUrl` vient du JSON et passe par `PackText` → `ReadingText` → 
 
 ## 7. Démo conseillée
 
-1. Désinstaller l'app, couper le wifi, installer et lancer : la Bibliothèque affiche « connectez-vous à Internet », car l'APK ne contient aucun texte.
+1. Désinstaller l'app, couper le wifi, installer et lancer : la Bibliothèque affiche « connectez-vous au wifi », car l'APK ne contient aucun texte.
 2. Réglages → Notifications → Autoriser : la fenêtre système apparaît. C'est la permission à l'exécution.
 3. Rallumer le wifi : WorkManager lance la synchro. Dans Logcat, filtrer sur `ContentSync` : on voit « Sync done, 3 language pack(s) updated ».
 4. La notification « Nouveaux textes téléchargés » arrive, et la Bibliothèque affiche les couvertures (Coil).
