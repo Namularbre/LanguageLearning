@@ -30,8 +30,8 @@ import com.sazerat.languagelearning.core.ui.component.GlassCard
  * The runtime permission of M2: POST_NOTIFICATIONS ("dangerous" permission since Android 13, so the
  * user must accept it in a system dialog; declaring it in the manifest is not enough).
  *
- * What it is for: a notification when new texts were downloaded (sync/ContentNotifications.kt in :app).
- * If the user refuses, the app works the same, only without this notification.
+ * What it is for: the daily reminder to practise (reminder/DailyReminder.kt in :app).
+ * If the user refuses, the app works the same, only without the reminder.
  *
  * The flow:
  * 1. We explain why before asking (this card), instead of asking at launch.
