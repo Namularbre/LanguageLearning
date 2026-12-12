@@ -12,7 +12,7 @@ Comparaisons avec C# partout où c'est possible.
 |---|---|---|
 | Couche distante (Retrofit) | Télécharge le fichier JSON d'une langue depuis GitHub | `core/network/.../ContentApi.kt` |
 | Synchro hors ligne (WorkManager + Room) | Une fois par jour, en arrière-plan, télécharge les packs et les range dans la base Room. Les écrans lisent toujours Room. | `app/.../sync/ContentSyncWorker.kt` |
-| Une permission à l'exécution | Demande l'autorisation d'afficher des notifications, depuis Réglages | `feature/settings/.../NotificationPermissionCard.kt` |
+| Une permission à l'exécution | Demande l'autorisation d'afficher des notifications, depuis Réglages, pour un rappel quotidien | `feature/settings/.../NotificationPermissionCard.kt` |
 | Images réseau (Coil) | Affiche une image de couverture à côté de chaque texte dans la Bibliothèque | `feature/reading/.../library/TextCover.kt` |
 
 ## 2. Le chemin des données
@@ -114,7 +114,7 @@ Les deux paramètres marqués `@Assisted` sont fournis par WorkManager, les autr
 
 **Pourquoi un délai exponentiel ?** Si le serveur ou le wifi a un problème, réessayer toutes les 10 secondes vide la batterie et surcharge le serveur pour rien. En doublant le délai, on réessaie vite pour une petite coupure, puis de plus en plus rarement si la panne dure. L'autre choix de WorkManager est `BackoffPolicy.LINEAR` : le délai augmente d'une valeur fixe (1 min, 2, 3, 4…). `enqueueUniquePeriodicWork` + `KEEP` : si le travail est déjà planifié, on n'en ajoute pas un deuxième.
 
-**`LanguageLearningApplication.kt`** : au démarrage de l'app, crée le canal de notification et planifie la synchro. Le code `Configuration.Provider` sert à donner à WorkManager la « fabrique » de Hilt, pour qu'il puisse injecter les dépendances du worker. C'est pour ça que `AndroidManifest.xml` désactive le démarrage automatique de WorkManager.
+**`LanguageLearningApplication.kt`** : au démarrage de l'app, planifie la synchro et le rappel quotidien. Le code `Configuration.Provider` sert à donner à WorkManager la « fabrique » de Hilt, pour qu'il puisse injecter les dépendances du worker. C'est pour ça que `AndroidManifest.xml` désactive le démarrage automatique de WorkManager.
 
 **`core/data/.../pack/DownloadedPacks.kt`** : lit les packs rangés dans Room et les transforme en objets Kotlin. `map` (comme `Select` en LINQ) refait ce travail dès que Room change, donc la Bibliothèque se met à jour toute seule après un téléchargement.
 
@@ -133,7 +133,9 @@ Android sépare les permissions en deux :
 - Après un refus, Android peut ne plus montrer la fenêtre : on propose alors d'ouvrir les réglages Android de l'app.
 - `remember { mutableStateOf(...) }` : une variable que Compose surveille. Quand elle change, la carte se redessine (comme `INotifyPropertyChanged`).
 
-**`app/.../sync/ContentNotifications.kt`** affiche « Nouveaux textes téléchargés », **seulement si** la permission est accordée. Sans elle, l'app fonctionne pareil.
+**`app/.../reminder/DailyReminder.kt`** : le rappel quotidien « C'est l'heure de pratiquer ». `schedule()` demande à WorkManager de lancer `ReminderWorker` une fois par jour. Le premier lancement est calculé pour tomber à `HOUR` heures (19 h), donc le rappel arrive chaque jour vers la même heure. Android peut le décaler de quelques minutes pour économiser la batterie. `show()` affiche la notification **seulement si** la permission est accordée. Sans elle, l'app fonctionne pareil.
+
+**`app/.../reminder/ReminderWorker.kt`** : le travail lancé chaque jour. Il ne fait qu'appeler `DailyReminder.show()`.
 
 ### Coil (PR #27)
 
@@ -162,7 +164,8 @@ Le champ `coverUrl` vient du JSON et passe par `PackText` → `ReadingText` → 
 | Ne télécharger que le roumain | `ContentSyncWorker.kt` | `LANGUAGES = listOf("ro-RO")` |
 | Synchroniser aussi en données mobiles | `ContentSync.kt` | `NetworkType.UNMETERED` → `NetworkType.CONNECTED` |
 | Réessayer avec un délai linéaire | `ContentSync.kt` | `BackoffPolicy.EXPONENTIAL` → `BackoffPolicy.LINEAR` |
-| Changer le texte de la notification | `app/src/main/res/values*/strings.xml` | `notification_new_content_*` |
+| Changer l'heure du rappel | `DailyReminder.kt` | `HOUR = 19`. Le nouvel horaire s'applique après désinstallation : `KEEP` garde l'ancien planning. Sinon, mettre `ExistingPeriodicWorkPolicy.UPDATE`. |
+| Changer le texte du rappel | `app/src/main/res/values*/strings.xml` | `notification_reminder_*` |
 | Agrandir les images | `TextCover.kt` | `52.dp` → `72.dp` |
 | Images rondes | `TextCover.kt` | `.clip(CircleShape)` (import `androidx.compose.foundation.shape.CircleShape`) |
 | Retirer la permission de l'app | `AndroidManifest.xml` + `SettingsScreen.kt` | Supprimer la ligne `POST_NOTIFICATIONS` et l'appel `NotificationPermissionCard()` |
@@ -172,7 +175,9 @@ Le champ `coverUrl` vient du JSON et passe par `PackText` → `ReadingText` → 
 1. Désinstaller l'app, couper le wifi, installer et lancer : la Bibliothèque affiche « connectez-vous au wifi », car l'APK ne contient aucun texte.
 2. Réglages → Notifications → Autoriser : la fenêtre système apparaît. C'est la permission à l'exécution.
 3. Rallumer le wifi : WorkManager lance la synchro. Dans Logcat, filtrer sur `ContentSync` : on voit « Sync done, 3 language pack(s) updated ».
-4. La notification « Nouveaux textes téléchargés » arrive, et la Bibliothèque affiche les couvertures (Coil).
+4. La Bibliothèque se remplit et affiche les couvertures (Coil).
+
+Pour montrer le rappel sans attendre 19 h, mettre `HOUR` à l'heure suivante, réinstaller l'app, puis attendre ce moment.
 5. Recouper le wifi et relancer l'app : les textes restent (Room) et les couvertures aussi (cache Coil). C'est le hors ligne.
 
 Pour voir le travail planifié : Android Studio → App Inspection → Background Task Inspector.
@@ -183,6 +188,6 @@ Pour voir le travail planifié : Android Studio → App Inspection → Backgroun
 - **« Que se passe-t-il sans réseau ? »** WorkManager ne lance pas le travail (contrainte réseau). S'il échoue en cours, `Result.retry()` le relance plus tard. L'app affiche ce qu'elle a déjà dans Room, ou le message « connectez-vous » si c'est le tout premier lancement.
 - **« Pourquoi aucun texte dans l'APK ? »** Pour n'avoir qu'une seule source de contenu (Room) : plus simple à comprendre, et le contenu se met à jour sans republier l'app. Le prix : il faut du réseau au premier lancement.
 - **« Pourquoi stocker le JSON entier dans une colonne ? »** Le pack est toujours remplacé en entier et le lecteur de JSON existe déjà. Une table par type de contenu serait plus « propre » en SQL mais bien plus de code, pour rien dans ce projet.
-- **« Et si l'utilisateur refuse la permission ? »** L'app marche pareil, seule la notification n'apparaît pas. Un bouton mène aux réglages Android pour revenir sur le refus.
+- **« Et si l'utilisateur refuse la permission ? »** L'app marche pareil, seul le rappel quotidien n'apparaît pas. Un bouton mène aux réglages Android pour revenir sur le refus.
 - **« Pourquoi Coil 3.5.0 et pas la dernière version ? »** La 3.6 et plus récentes demandent un SDK de compilation plus récent que celui du projet (37.1) : le build échouait.
 - **« La migration de base ? »** `AutoMigration(1 → 2)` : Room compare les schémas `core/data/schemas/.../1.json` et `2.json` et crée la table. La progression de l'utilisateur est gardée.
