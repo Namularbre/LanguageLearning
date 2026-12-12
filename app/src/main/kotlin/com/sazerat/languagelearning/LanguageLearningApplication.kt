@@ -3,6 +3,7 @@ package com.sazerat.languagelearning
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.sazerat.languagelearning.reminder.DailyReminder
 import com.sazerat.languagelearning.sync.ContentSync
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -24,5 +25,6 @@ class LanguageLearningApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         ContentSync.schedule(this)
+        DailyReminder.schedule(this)
     }
 }

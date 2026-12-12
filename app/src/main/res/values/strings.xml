@@ -4,4 +4,7 @@
     <string name="tab_library">Library</string>
     <string name="tab_review">Review</string>
     <string name="tab_progress">Progress</string>
+    <string name="notification_channel_reminder">Daily reminder</string>
+    <string name="notification_reminder_title">Time for your daily practice</string>
+    <string name="notification_reminder_text">A text to read or a few words to review: a few minutes are enough.</string>
 </resources>
