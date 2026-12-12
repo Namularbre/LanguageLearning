@@ -34,7 +34,7 @@ class SettingsViewModelTest {
     @Test
     fun `defaults are shown before any choice`() = runTest {
         assertEquals(
-            SettingsUiState.Success(UserPreferences.DEFAULT_LEARNING_LANGUAGE, DailyGoal.TEN, pronunciationHelp = false),
+            SettingsUiState.Success(UserPreferences.DEFAULT_LEARNING_LANGUAGE, DailyGoal.TEN, pronunciationHelp = true),
             viewModel.successState(),
         )
     }
@@ -45,11 +45,11 @@ class SettingsViewModelTest {
 
         viewModel.onLearningLanguageSelected(LanguageCode("fr-FR"))
         viewModel.onDailyGoalSelected(DailyGoal.TWENTY)
-        viewModel.onPronunciationHelpChange(true)
+        viewModel.onPronunciationHelpChange(false)
 
         // Each choice is saved in its own coroutine: wait for the last one.
-        val state = viewModel.successState { it.pronunciationHelp }
-        assertEquals(SettingsUiState.Success(LanguageCode("fr-FR"), DailyGoal.TWENTY, pronunciationHelp = true), state)
+        val state = viewModel.successState { !it.pronunciationHelp }
+        assertEquals(SettingsUiState.Success(LanguageCode("fr-FR"), DailyGoal.TWENTY, pronunciationHelp = false), state)
     }
 
     private suspend fun SettingsViewModel.successState(until: (SettingsUiState.Success) -> Boolean = { true }) =

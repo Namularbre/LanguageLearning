@@ -104,13 +104,18 @@ class LibraryViewModelTest {
 
     @Test
     fun `pronunciation is offered only with the pronunciation help`() = runTest {
-        assertEquals(listOf(LibrarySection.TEXTS, LibrarySection.LESSONS), viewModel.successState().sections)
+        preferences.setPronunciationHelp(false)
+        assertEquals(
+            listOf(LibrarySection.TEXTS, LibrarySection.LESSONS),
+            viewModel.successState { LibrarySection.PRONUNCIATION !in it.sections }.sections,
+        )
 
         preferences.setPronunciationHelp(true)
         viewModel.onSectionSelected(LibrarySection.PRONUNCIATION)
 
-        val state = viewModel.successState { LibrarySection.PRONUNCIATION in it.sections }
-        assertEquals(LibrarySection.PRONUNCIATION, state.section)
+        // Wait for the selected section, not only for the section to exist: a state where the
+        // section exists but is not selected yet can come first.
+        val state = viewModel.successState { it.section == LibrarySection.PRONUNCIATION }
         assertEquals(listOf(exercise), state.exercises)
     }
 
