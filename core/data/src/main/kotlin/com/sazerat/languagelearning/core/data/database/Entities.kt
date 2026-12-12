@@ -6,8 +6,8 @@ import androidx.room.PrimaryKey
 import com.sazerat.languagelearning.core.domain.model.Rating
 import com.sazerat.languagelearning.core.domain.model.WordStatus
 
-// Tables of the learner's progress (spec §9.8). Content (texts, lemmas) is not stored here yet:
-// it ships in the APK until the M2 content packs. Enums are stored by name (Room does it).
+// Tables of the learner's progress (spec §9.8), and since M2 the language packs downloaded from the
+// server (`downloaded_pack`). Enums are stored by name (Room does it).
 
 /** Status of a word for the learner. Lemma ids already contain the language ("ro:casă"). */
 @Entity(tableName = "word_status", indices = [Index("languageCode")])
@@ -54,4 +54,19 @@ data class ReadingLogEntity(
     val languageCode: String,
     val minutes: Int,
     val finishedAt: Long,
+)
+
+/**
+ * A language pack downloaded from the server (M2), one row per language. The pack is stored as its
+ * JSON text, exactly as downloaded: [com.sazerat.languagelearning.core.data.pack.ContentPackParser]
+ * reads it when the app needs it. Simpler than one table per kind of content, and the pack is
+ * always replaced as a whole.
+ */
+@Entity(tableName = "downloaded_pack")
+data class DownloadedPackEntity(
+    /** e.g. "ro-RO". */
+    @PrimaryKey val languageCode: String,
+    /** Version of the content (`version` in the JSON): a newer server version replaces this row. */
+    val version: Int,
+    val json: String,
 )

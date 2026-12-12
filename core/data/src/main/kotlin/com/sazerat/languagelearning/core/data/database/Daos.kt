@@ -54,3 +54,18 @@ interface ReadingLogDao {
     @Insert
     suspend fun insert(entry: ReadingLogEntity)
 }
+
+@Dao
+interface DownloadedPackDao {
+    /** Every downloaded pack. Emits again after each download, so the Library updates by itself. */
+    @Query("SELECT * FROM downloaded_pack")
+    fun observeAll(): Flow<List<DownloadedPackEntity>>
+
+    /** Version of the stored pack of a language, or `null` when none was downloaded yet. */
+    @Query("SELECT version FROM downloaded_pack WHERE languageCode = :languageCode")
+    suspend fun getVersion(languageCode: String): Int?
+
+    /** Upsert = insert, or replace the row with the same language (C#/EF: AddOrUpdate). */
+    @Upsert
+    suspend fun upsert(pack: DownloadedPackEntity)
+}
