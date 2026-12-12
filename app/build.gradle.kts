@@ -33,6 +33,7 @@ dependencies {
     // Only :app sees implementations and binds them with Hilt (spec §11.1).
     implementation(projects.core.domain)
     implementation(projects.core.data)
+    implementation(projects.core.network)
     implementation(projects.core.ui)
     implementation(projects.speech.android)
 
