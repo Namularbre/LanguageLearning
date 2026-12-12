@@ -133,9 +133,14 @@ Android sépare les permissions en deux :
 - Après un refus, Android peut ne plus montrer la fenêtre : on propose alors d'ouvrir les réglages Android de l'app.
 - `remember { mutableStateOf(...) }` : une variable que Compose surveille. Quand elle change, la carte se redessine (comme `INotifyPropertyChanged`).
 
-**`app/.../reminder/DailyReminder.kt`** : le rappel quotidien « C'est l'heure de pratiquer ». `schedule()` demande à WorkManager de lancer `ReminderWorker` une fois par jour. Le premier lancement est calculé pour tomber à `HOUR` heures (19 h), donc le rappel arrive chaque jour vers la même heure. Android peut le décaler de quelques minutes pour économiser la batterie. `show()` affiche la notification **seulement si** la permission est accordée. Sans elle, l'app fonctionne pareil.
+**`app/.../reminder/DailyReminder.kt`** : le rappel quotidien « C'est l'heure de pratiquer ». `schedule()` demande à WorkManager de lancer `ReminderWorker` une fois par jour. Le premier lancement est calculé pour tomber à l'heure choisie (19 h par défaut), donc le rappel arrive chaque jour vers la même heure. `reschedule()` remplace le planning quand l'utilisateur change l'heure. Android peut le décaler de quelques minutes pour économiser la batterie. `show()` affiche la notification **seulement si** la permission est accordée. Sans elle, l'app fonctionne pareil.
 
 **`app/.../reminder/ReminderWorker.kt`** : le travail lancé chaque jour. Il ne fait qu'appeler `DailyReminder.show()`.
+
+**L'heure du rappel, réglable dans Réglages** (boutons − et +) :
+- elle est enregistrée avec les autres préférences (`reminderHour` dans `UserPreferences`, 19 par défaut) ;
+- `SettingsViewModel.onReminderHourChange` l'enregistre puis appelle `ReminderScheduler.scheduleDailyReminder(hour)` ;
+- `ReminderScheduler` est une **interface** dans `core/domain` (comme une interface C# `IReminderScheduler`). L'écran Réglages ne connaît pas WorkManager. C'est `:app` qui fournit la vraie classe, `WorkManagerReminderScheduler`, via Hilt (`di/ReminderModule.kt`). Dans les tests, on donne une fausse version qui note juste les heures demandées.
 
 ### Coil (PR #27)
 
@@ -164,7 +169,8 @@ Le champ `coverUrl` vient du JSON et passe par `PackText` → `ReadingText` → 
 | Ne télécharger que le roumain | `ContentSyncWorker.kt` | `LANGUAGES = listOf("ro-RO")` |
 | Synchroniser aussi en données mobiles | `ContentSync.kt` | `NetworkType.UNMETERED` → `NetworkType.CONNECTED` |
 | Réessayer avec un délai linéaire | `ContentSync.kt` | `BackoffPolicy.EXPONENTIAL` → `BackoffPolicy.LINEAR` |
-| Changer l'heure du rappel | `DailyReminder.kt` | `HOUR = 19`. Le nouvel horaire s'applique après désinstallation : `KEEP` garde l'ancien planning. Sinon, mettre `ExistingPeriodicWorkPolicy.UPDATE`. |
+| Changer l'heure par défaut du rappel | `UserPreferences.kt` | `DEFAULT_REMINDER_HOUR = 19` (pour un nouvel utilisateur) |
+| Changer le pas des boutons − / + | `NotificationPermissionCard.kt` | `(hour + 1) % 24` → `(hour + 2) % 24`, etc. |
 | Changer le texte du rappel | `app/src/main/res/values*/strings.xml` | `notification_reminder_*` |
 | Agrandir les images | `TextCover.kt` | `52.dp` → `72.dp` |
 | Images rondes | `TextCover.kt` | `.clip(CircleShape)` (import `androidx.compose.foundation.shape.CircleShape`) |
@@ -177,7 +183,7 @@ Le champ `coverUrl` vient du JSON et passe par `PackText` → `ReadingText` → 
 3. Rallumer le wifi : WorkManager lance la synchro. Dans Logcat, filtrer sur `ContentSync` : on voit « Sync done, 3 language pack(s) updated ».
 4. La Bibliothèque se remplit et affiche les couvertures (Coil).
 
-Pour montrer le rappel sans attendre 19 h, mettre `HOUR` à l'heure suivante, réinstaller l'app, puis attendre ce moment.
+Pour montrer le rappel sans attendre 19 h : Réglages → régler l'heure sur l'heure suivante, puis attendre ce moment.
 5. Recouper le wifi et relancer l'app : les textes restent (Room) et les couvertures aussi (cache Coil). C'est le hors ligne.
 
 Pour voir le travail planifié : Android Studio → App Inspection → Background Task Inspector.
