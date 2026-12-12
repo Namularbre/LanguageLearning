@@ -24,13 +24,13 @@ Comparaisons avec C# partout où c'est possible.
  covers/park.png                  (WorkManager,                       │
         │                          1×/jour, avec réseau)              │ lit
         │                                                             ▼
-        │                                        OfflineFirstPacks : pack Room, sinon pack de l'APK
+        │                                        DownloadedPacks : lit les packs de Room
         │                                                             │
         │                                                             ▼
         └──────────────Coil─────────────────────────────►  Écrans (Bibliothèque, Lecteur…)
 ```
 
-Idée clé, **offline first** : les écrans ne parlent **jamais** au réseau. Ils lisent la base de données locale (Room). Le réseau sert seulement à remplir cette base, en arrière-plan. Résultat : sans réseau, l'app marche pareil, avec le contenu déjà présent.
+Idée clé, **offline first** : les écrans ne parlent **jamais** au réseau. Ils lisent la base de données locale (Room), qui est **la seule source** de contenu. Le réseau sert seulement à remplir cette base, en arrière-plan. Résultat : sans réseau, l'app marche pareil avec le contenu déjà téléchargé. L'APK ne contient aucun texte : avant le premier téléchargement, la Bibliothèque affiche « connectez-vous à Internet ».
 
 ## 3. Les notions de Kotlin à connaître pour lire ce code
 
@@ -112,7 +112,9 @@ Les deux paramètres marqués `@Assisted` sont fournis par WorkManager, les autr
 
 **`LanguageLearningApplication.kt`** : au démarrage de l'app, crée le canal de notification et planifie la synchro. Le code `Configuration.Provider` sert à donner à WorkManager la « fabrique » de Hilt, pour qu'il puisse injecter les dépendances du worker. C'est pour ça que `AndroidManifest.xml` désactive le démarrage automatique de WorkManager.
 
-**`core/data/.../pack/OfflineFirstPacks.kt`** : pour chaque langue, prend le pack de Room s'il existe, sinon celui livré dans l'APK. `combine` relance ce choix dès que Room change, donc la Bibliothèque se met à jour toute seule après un téléchargement.
+**`core/data/.../pack/DownloadedPacks.kt`** : lit les packs rangés dans Room et les transforme en objets Kotlin. `map` (comme `Select` en LINQ) refait ce travail dès que Room change, donc la Bibliothèque se met à jour toute seule après un téléchargement.
+
+**`feature/reading/.../library/LibraryScreen.kt`**, `noContentMessage()` : le message affiché quand rien n'a encore été téléchargé.
 
 ### Permission (PR #26)
 
@@ -143,7 +145,7 @@ AsyncImage(
 )
 ```
 
-S'il n'y a pas d'URL (packs de l'APK avant la première synchro), on affiche la tuile de niveau comme avant. Coil garde les images en cache : vues une fois, elles s'affichent aussi hors ligne.
+S'il n'y a pas d'URL pour un texte, on affiche la tuile de niveau comme avant. Coil garde les images en cache : vues une fois, elles s'affichent aussi hors ligne.
 
 Le champ `coverUrl` vient du JSON et passe par `PackText` → `ReadingText` → `TextItem` jusqu'à l'écran.
 
@@ -162,18 +164,19 @@ Le champ `coverUrl` vient du JSON et passe par `PackText` → `ReadingText` → 
 
 ## 7. Démo conseillée
 
-1. Désinstaller l'app, couper le wifi, installer et lancer : la Bibliothèque montre les textes de l'APK, avec les tuiles de niveau. Ça prouve le hors ligne.
+1. Désinstaller l'app, couper le wifi, installer et lancer : la Bibliothèque affiche « connectez-vous à Internet », car l'APK ne contient aucun texte.
 2. Réglages → Notifications → Autoriser : la fenêtre système apparaît. C'est la permission à l'exécution.
 3. Rallumer le wifi : WorkManager lance la synchro. Dans Logcat, filtrer sur `ContentSync` : on voit « Sync done, 3 language pack(s) updated ».
 4. La notification « Nouveaux textes téléchargés » arrive, et la Bibliothèque affiche les couvertures (Coil).
-5. Recouper le wifi : les couvertures restent (cache Coil), les textes aussi (Room).
+5. Recouper le wifi et relancer l'app : les textes restent (Room) et les couvertures aussi (cache Coil). C'est le hors ligne.
 
 Pour voir le travail planifié : Android Studio → App Inspection → Background Task Inspector.
 
 ## 8. Questions probables du prof
 
 - **« Pourquoi l'écran ne lit pas directement le réseau ? »** Pour marcher hors ligne et ne jamais attendre le réseau : l'écran lit Room, le réseau remplit Room en arrière-plan. Room est la source de vérité.
-- **« Que se passe-t-il sans réseau ? »** WorkManager ne lance pas le travail (contrainte réseau). S'il échoue en cours, `Result.retry()` le relance plus tard. L'app affiche ce qu'elle a.
+- **« Que se passe-t-il sans réseau ? »** WorkManager ne lance pas le travail (contrainte réseau). S'il échoue en cours, `Result.retry()` le relance plus tard. L'app affiche ce qu'elle a déjà dans Room, ou le message « connectez-vous » si c'est le tout premier lancement.
+- **« Pourquoi aucun texte dans l'APK ? »** Pour n'avoir qu'une seule source de contenu (Room) : plus simple à comprendre, et le contenu se met à jour sans republier l'app. Le prix : il faut du réseau au premier lancement.
 - **« Pourquoi stocker le JSON entier dans une colonne ? »** Le pack est toujours remplacé en entier et le lecteur de JSON existe déjà. Une table par type de contenu serait plus « propre » en SQL mais bien plus de code, pour rien dans ce projet.
 - **« Et si l'utilisateur refuse la permission ? »** L'app marche pareil, seule la notification n'apparaît pas. Un bouton mène aux réglages Android pour revenir sur le refus.
 - **« Pourquoi Coil 3.5.0 et pas la dernière version ? »** La 3.6 et plus récentes demandent un SDK de compilation plus récent que celui du projet (37.1) : le build échouait.
