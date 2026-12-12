@@ -44,6 +44,10 @@ class ContentSyncWorker @AssistedInject constructor(
                 }
             }
             Log.i(TAG, "Sync done, $updatedLanguages language pack(s) updated")
+            if (updatedLanguages > 0) {
+                // Only if the user allowed notifications (checked inside).
+                ContentNotifications.showNewContent(applicationContext)
+            }
             return Result.success()
         } catch (e: IOException) {
             // No network, timeout...: WorkManager will try again later (with a growing delay).

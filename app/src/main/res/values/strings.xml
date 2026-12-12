@@ -4,4 +4,7 @@
     <string name="tab_library">Library</string>
     <string name="tab_review">Review</string>
     <string name="tab_progress">Progress</string>
+    <string name="notification_channel_new_content">New texts</string>
+    <string name="notification_new_content_title">New texts downloaded</string>
+    <string name="notification_new_content_text">New texts are waiting for you in the Library.</string>
 </resources>
