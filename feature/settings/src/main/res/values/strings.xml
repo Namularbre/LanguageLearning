@@ -18,9 +18,10 @@
         <item quantity="other">%1$d reviews due</item>
     </plurals>
     <string name="feature_settings_notifications">Notifications</string>
-    <string name="feature_settings_notifications_description">A daily reminder, at 7 pm, to read or review. The app works the same without it.</string>
+    <string name="feature_settings_notifications_description">A daily reminder to read or review. The app works the same without it.</string>
     <string name="feature_settings_notifications_allow">Allow notifications</string>
     <string name="feature_settings_notifications_on">Notifications are on.</string>
     <string name="feature_settings_notifications_refused">Notifications are refused. You can turn them on again in the Android settings.</string>
     <string name="feature_settings_notifications_open_settings">Open the settings</string>
+    <string name="feature_settings_reminder_hour">Reminder time: %1$d:00</string>
 </resources>
