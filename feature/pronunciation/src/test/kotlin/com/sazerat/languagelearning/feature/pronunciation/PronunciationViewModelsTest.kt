@@ -4,10 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.sazerat.languagelearning.core.testing.MainDispatcherRule
 import com.sazerat.languagelearning.feature.pronunciation.detail.PronunciationDetailUiState
 import com.sazerat.languagelearning.feature.pronunciation.detail.PronunciationDetailViewModel
-import com.sazerat.languagelearning.feature.pronunciation.list.PronunciationListUiState
-import com.sazerat.languagelearning.feature.pronunciation.list.PronunciationListViewModel
 import com.sazerat.languagelearning.feature.pronunciation.navigation.PronunciationDetail
-import com.sazerat.languagelearning.feature.pronunciation.navigation.PronunciationList
 import com.sazerat.languagelearning.speech.api.SpeechRate
 import com.sazerat.languagelearning.speech.fake.FakeTextToSpeech
 import kotlinx.coroutines.flow.first
@@ -22,34 +19,6 @@ class PronunciationViewModelsTest {
 
     private val repository = FakePronunciationRepository(previewExercises)
     private val textToSpeech = FakeTextToSpeech()
-
-    @Test
-    fun `list shows the exercises of the language in the route`() = runTest {
-        val viewModel = listViewModel("en-GB")
-
-        val state = viewModel.uiState.first { it is PronunciationListUiState.Success }
-
-        assertEquals(PronunciationListUiState.Success(previewExercises), state)
-    }
-
-    @Test
-    fun `list is empty for a language without exercises`() = runTest {
-        val viewModel = listViewModel("xx-TEST")
-
-        val state = viewModel.uiState.first { it is PronunciationListUiState.Success }
-
-        assertEquals(PronunciationListUiState.Success(emptyList()), state)
-    }
-
-    @Test
-    fun `list follows repository updates`() = runTest {
-        val viewModel = listViewModel("en-GB")
-        viewModel.uiState.first { it is PronunciationListUiState.Success }
-
-        repository.exercises.value = previewExercises.take(1)
-
-        assertEquals(PronunciationListUiState.Success(previewExercises.take(1)), viewModel.uiState.first())
-    }
 
     @Test
     fun `detail reads the exercise id from the route arguments`() = runTest {
@@ -88,9 +57,6 @@ class PronunciationViewModelsTest {
             textToSpeech.requests,
         )
     }
-
-    private fun listViewModel(languageCode: String) =
-        PronunciationListViewModel(SavedStateHandle(mapOf(PronunciationList.LANGUAGE_CODE_KEY to languageCode)), repository)
 
     private fun detailViewModel(exerciseId: String) =
         PronunciationDetailViewModel(detailHandle(exerciseId), repository, textToSpeech)

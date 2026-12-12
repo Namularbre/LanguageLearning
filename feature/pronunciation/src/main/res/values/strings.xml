@@ -1,6 +1,5 @@
 <resources>
     <string name="feature_pronunciation_list_title">Pronunciation — %1$s</string>
-    <string name="feature_pronunciation_list_empty">No exercises for this language yet.</string>
     <string name="feature_pronunciation_not_found">This exercise does not exist.</string>
     <string name="feature_pronunciation_instructions">Instructions</string>
     <string name="feature_pronunciation_items">Practice</string>
