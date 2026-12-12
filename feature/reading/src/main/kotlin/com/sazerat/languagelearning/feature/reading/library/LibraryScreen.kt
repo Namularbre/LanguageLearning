@@ -37,7 +37,6 @@ import com.sazerat.languagelearning.core.domain.model.TextId
 import com.sazerat.languagelearning.core.ui.component.AppScaffold
 import com.sazerat.languagelearning.core.ui.component.ComprehensionBadge
 import com.sazerat.languagelearning.core.ui.component.GlassCard
-import com.sazerat.languagelearning.core.ui.component.LevelTile
 import com.sazerat.languagelearning.core.ui.component.LoadingContent
 import com.sazerat.languagelearning.core.ui.component.Overline
 import com.sazerat.languagelearning.core.ui.component.textMeta
@@ -238,7 +237,7 @@ private fun TextRow(text: TextItem, isSuggested: Boolean, onClick: () -> Unit) {
         contentPadding = PaddingValues(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LevelTile(text.level, blobs[text.level.ordinal % blobs.size].copy(alpha = 0.35f))
+            TextCover(text.coverUrl, text.level, blobs[text.level.ordinal % blobs.size].copy(alpha = 0.35f))
             Column(modifier = Modifier.weight(1f)) {
                 when {
                     isSuggested -> Overline(
