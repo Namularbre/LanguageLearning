@@ -20,7 +20,7 @@
         <item quantity="other">%1$d de repetări de făcut</item>
     </plurals>
     <string name="feature_settings_notifications">Notificări</string>
-    <string name="feature_settings_notifications_description">Primiți o notificare când au fost descărcate texte noi. Aplicația funcționează și fără ele.</string>
+    <string name="feature_settings_notifications_description">Un memento zilnic, la ora 19, pentru citit sau recapitulat. Aplicația funcționează și fără el.</string>
     <string name="feature_settings_notifications_allow">Permiteți notificările</string>
     <string name="feature_settings_notifications_on">Notificările sunt activate.</string>
     <string name="feature_settings_notifications_refused">Notificările sunt refuzate. Le puteți reactiva din setările Android.</string>
