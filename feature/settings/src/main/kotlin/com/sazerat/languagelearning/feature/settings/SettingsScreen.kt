@@ -52,6 +52,7 @@ internal fun SettingsScreen(languages: List<LanguageCode>, onBack: () -> Unit, v
         onLearningLanguageSelected = viewModel::onLearningLanguageSelected,
         onDailyGoalSelected = viewModel::onDailyGoalSelected,
         onPronunciationHelpChange = viewModel::onPronunciationHelpChange,
+        onReminderHourChange = viewModel::onReminderHourChange,
         onBack = onBack,
     )
 }
@@ -65,6 +66,7 @@ internal fun SettingsContent(
     onLearningLanguageSelected: (LanguageCode) -> Unit,
     onDailyGoalSelected: (DailyGoal) -> Unit,
     onPronunciationHelpChange: (Boolean) -> Unit,
+    onReminderHourChange: (Int) -> Unit,
     onBack: () -> Unit,
 ) {
     AppScaffold(title = stringResource(R.string.feature_settings_title), onBack = onBack) { padding ->
@@ -101,7 +103,7 @@ internal fun SettingsContent(
                     }
                 }
                 // M2: the runtime permission (NotificationPermissionCard.kt).
-                NotificationPermissionCard()
+                NotificationPermissionCard(uiState.reminderHour, onReminderHourChange)
             }
         }
     }
@@ -130,6 +132,7 @@ private fun SettingsPreview() {
             onLearningLanguageSelected = {},
             onDailyGoalSelected = {},
             onPronunciationHelpChange = {},
+            onReminderHourChange = {},
             onBack = {},
         )
     }

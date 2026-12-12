@@ -24,11 +24,16 @@ public data class UserPreferences(
     /** Shows IPA, pronunciation notes and exercises (spec §7). On by default: the setting is easy to miss. */
     val pronunciationHelp: Boolean = true,
     val onboardingDone: Boolean = false,
+    /** Hour of the daily reminder notification, 0 to 23 (M2). */
+    val reminderHour: Int = DEFAULT_REMINDER_HOUR,
 ) {
     /** The language being learnt; Romanian, the main content (spec §1), until one is chosen. */
     public val learningLanguageOrDefault: LanguageCode get() = learningLanguage ?: DEFAULT_LEARNING_LANGUAGE
 
     public companion object {
         public val DEFAULT_LEARNING_LANGUAGE: LanguageCode = LanguageCode("ro-RO")
+
+        /** 7 pm: after work or school. */
+        public const val DEFAULT_REMINDER_HOUR: Int = 19
     }
 }

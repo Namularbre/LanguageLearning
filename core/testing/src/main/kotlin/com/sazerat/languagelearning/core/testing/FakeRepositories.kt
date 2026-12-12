@@ -117,6 +117,10 @@ class FakeUserPreferencesRepository(initial: UserPreferences = UserPreferences()
     override suspend fun setOnboardingDone() {
         preferences.update { it.copy(onboardingDone = true) }
     }
+
+    override suspend fun setReminderHour(hour: Int) {
+        preferences.update { it.copy(reminderHour = hour) }
+    }
 }
 
 class FakeLessonRepository(private val lessons: List<Lesson> = emptyList()) : LessonRepository {
