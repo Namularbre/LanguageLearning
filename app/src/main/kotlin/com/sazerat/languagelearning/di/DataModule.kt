@@ -5,8 +5,7 @@ import com.sazerat.languagelearning.core.data.SystemClock
 import com.sazerat.languagelearning.core.data.database.DownloadedPackDao
 import com.sazerat.languagelearning.core.data.database.LanguageLearningDatabase
 import com.sazerat.languagelearning.core.data.repository.DataStoreUserPreferencesRepository
-import com.sazerat.languagelearning.core.data.pack.BundledPacks
-import com.sazerat.languagelearning.core.data.pack.OfflineFirstPacks
+import com.sazerat.languagelearning.core.data.pack.DownloadedPacks
 import com.sazerat.languagelearning.core.data.repository.InMemoryPronunciationRepository
 import com.sazerat.languagelearning.core.data.repository.PackLessonRepository
 import com.sazerat.languagelearning.core.data.repository.PackLexiconRepository
@@ -33,8 +32,8 @@ import javax.inject.Singleton
 
 /**
  * Chooses which implementation backs each repository interface. Only `:app` does this (spec §11.1).
- * Texts, lexicon and lessons come from the language packs: downloaded ones in Room, otherwise the ones
- * shipped in the APK (OfflineFirstPacks, M2); pronunciation exercises
+ * Texts, lexicon and lessons come from the language packs downloaded into Room (DownloadedPacks, M2);
+ * pronunciation exercises
  * are still in-memory samples. The learner's progress is in Room and the preferences in DataStore.
  */
 @Module
@@ -54,33 +53,27 @@ object DataModule {
     @Singleton
     fun providePronunciationRepository(): PronunciationRepository = InMemoryPronunciationRepository()
 
-    // Singleton: the packs are read once and shared by the three content repositories.
-    @Provides
-    @Singleton
-    fun provideBundledPacks(@ApplicationContext context: Context): BundledPacks = BundledPacks(context.assets)
-
     // Used by ContentSyncWorker to store the downloaded packs.
     @Provides
     fun provideDownloadedPackDao(database: LanguageLearningDatabase): DownloadedPackDao = database.downloadedPackDao()
 
-    // M2, offline first: the screens read Room (downloaded packs), with the APK packs as fallback.
+    // M2, offline first: the screens read only Room, filled by ContentSyncWorker.
     // The three repositories below did not change: they only receive another Flow of packs.
     @Provides
     @Singleton
-    fun provideOfflineFirstPacks(bundled: BundledPacks, downloadedPackDao: DownloadedPackDao): OfflineFirstPacks =
-        OfflineFirstPacks(bundled, downloadedPackDao)
+    fun provideDownloadedPacks(downloadedPackDao: DownloadedPackDao): DownloadedPacks = DownloadedPacks(downloadedPackDao)
 
     @Provides
     @Singleton
-    fun provideLessonRepository(packs: OfflineFirstPacks): LessonRepository = PackLessonRepository(packs.all)
+    fun provideLessonRepository(packs: DownloadedPacks): LessonRepository = PackLessonRepository(packs.all)
 
     @Provides
     @Singleton
-    fun provideTextRepository(packs: OfflineFirstPacks): TextRepository = PackTextRepository(packs.all)
+    fun provideTextRepository(packs: DownloadedPacks): TextRepository = PackTextRepository(packs.all)
 
     @Provides
     @Singleton
-    fun provideLexiconRepository(packs: OfflineFirstPacks): LexiconRepository = PackLexiconRepository(packs.all)
+    fun provideLexiconRepository(packs: DownloadedPacks): LexiconRepository = PackLexiconRepository(packs.all)
 
     @Provides
     @Singleton
