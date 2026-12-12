@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.sazerat.languagelearning.core.domain.model.DailyGoal
@@ -26,6 +27,7 @@ class DataStoreUserPreferencesRepository(private val dataStore: DataStore<Prefer
             dailyGoal = DailyGoal.entries.find { it.name == prefs[DAILY_GOAL] } ?: DailyGoal.Default,
             pronunciationHelp = prefs[PRONUNCIATION_HELP] ?: false,
             onboardingDone = prefs[ONBOARDING_DONE] ?: false,
+            reminderHour = prefs[REMINDER_HOUR] ?: UserPreferences.DEFAULT_REMINDER_HOUR,
         )
     }
 
@@ -45,10 +47,15 @@ class DataStoreUserPreferencesRepository(private val dataStore: DataStore<Prefer
         dataStore.edit { it[ONBOARDING_DONE] = true }
     }
 
+    override suspend fun setReminderHour(hour: Int) {
+        dataStore.edit { it[REMINDER_HOUR] = hour }
+    }
+
     private companion object {
         val LEARNING_LANGUAGE = stringPreferencesKey("learningLanguage")
         val DAILY_GOAL = stringPreferencesKey("dailyGoal")
         val PRONUNCIATION_HELP = booleanPreferencesKey("pronunciationHelp")
         val ONBOARDING_DONE = booleanPreferencesKey("onboardingDone")
+        val REMINDER_HOUR = intPreferencesKey("reminderHour")
     }
 }
