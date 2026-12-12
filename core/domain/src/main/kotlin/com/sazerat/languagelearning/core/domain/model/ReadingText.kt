@@ -22,6 +22,8 @@ public data class ReadingText(
     /** Estimated reading time, also counted towards the daily goal once the text is finished. */
     val minutes: Int,
     val sentences: List<Sentence>,
+    /** Address of a cover image shown in the Library (M2), or `null`. */
+    val coverUrl: String? = null,
 ) {
     /** Lemma of every word occurrence, in reading order. */
     public val wordLemmas: List<LemmaId> get() = sentences.flatMap { sentence -> sentence.tokens.mapNotNull { it.lemmaId } }

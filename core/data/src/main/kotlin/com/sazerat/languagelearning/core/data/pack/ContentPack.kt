@@ -88,6 +88,8 @@ data class PackText(
     val title: String,
     val minutes: Int,
     val sentences: List<PackSentence>,
+    /** Optional cover image (https address), shown in the Library with Coil. */
+    val coverUrl: String? = null,
 ) {
     fun toDomain(language: LanguageCode): ReadingText = ReadingText(
         id = TextId(id),
@@ -97,6 +99,7 @@ data class PackText(
         title = title,
         minutes = minutes,
         sentences = sentences.map { it.toDomain() },
+        coverUrl = coverUrl,
     )
 }
 
