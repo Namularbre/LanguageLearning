@@ -4,9 +4,12 @@ import com.sazerat.languagelearning.core.data.pack.ContentPack
 import com.sazerat.languagelearning.core.data.pack.ContentPackParser
 import java.io.File
 
-/** The packs shipped in the APK, read from the source tree (unit tests run in the module directory). */
+/**
+ * A copy of the published packs, kept as test data (the app downloads the real ones since M2). Read
+ * from the source tree: unit tests run in the module directory.
+ */
 object TestPacks {
-    val directory = File("src/main/assets/packs")
+    val directory = File("src/test/resources/packs")
 
     val all: List<ContentPack> by lazy {
         directory.listFiles { file -> file.extension == "json" }.orEmpty().sortedBy { it.name }.map {
