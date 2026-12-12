@@ -20,7 +20,7 @@ import java.io.IOException
  * stores the newer ones in Room. The screens only read Room, so they work the same with or without
  * network; they just show the new texts once this job has run.
  *
- * WorkManager runs it (see `ContentSync.schedule`): only when there is network, again if the phone
+ * WorkManager runs it (see `ContentSync.schedule`): only on wifi, again if the phone
  * restarts, and again later if it fails (C#: a bit like a Hangfire recurring job).
  *
  * `@HiltWorker` + `@AssistedInject`: Hilt passes [contentApi] and [packDao] like any constructor

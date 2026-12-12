@@ -14,13 +14,15 @@ object ContentSync {
     private const val WORK_NAME = "content-sync"
 
     fun schedule(context: Context) {
-        // Only run when the phone is online: no wasted attempt without network.
+        // Only run on wifi (an "unmetered" network): never uses the learner's mobile data.
+        // No battery constraint: the download is small and runs at most once a day.
+        // Android itself groups background jobs to save battery (Doze), even when the app is closed.
         val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiredNetworkType(NetworkType.UNMETERED)
             .build()
 
         // Once a day. The first run happens as soon as the constraints are met, i.e. at the first
-        // launch with network. On failure (Result.retry), wait 1 min, then 2, 4... (exponential).
+        // launch on wifi. On failure (Result.retry), wait 1 min, then 2, 4... (exponential).
         val request = PeriodicWorkRequest.Builder(ContentSyncWorker::class.java, 1, TimeUnit.DAYS)
             .setConstraints(constraints)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)

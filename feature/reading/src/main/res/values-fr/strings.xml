@@ -42,5 +42,5 @@
     <string name="feature_reading_read_again">Relire ce texte</string>
     <string name="feature_reading_hide_read">Masquer les textes déjà lus</string>
     <string name="feature_reading_all_read">Tous les textes ici sont lus. Décochez la case pour les revoir.</string>
-    <string name="feature_reading_no_content">Rien à lire pour le moment. Connectez-vous à Internet : les textes et les leçons se téléchargent tout seuls.</string>
+    <string name="feature_reading_no_content">Rien à lire pour le moment. Connectez-vous au wifi : les textes et les leçons se téléchargent tout seuls.</string>
 </resources>
