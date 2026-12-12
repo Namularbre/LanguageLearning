@@ -65,6 +65,10 @@ interface DownloadedPackDao {
     @Query("SELECT version FROM downloaded_pack WHERE languageCode = :languageCode")
     suspend fun getVersion(languageCode: String): Int?
 
+    /** Number of downloaded packs: 0 right after the install, before the first sync. */
+    @Query("SELECT COUNT(*) FROM downloaded_pack")
+    suspend fun count(): Int
+
     /** Upsert = insert, or replace the row with the same language (C#/EF: AddOrUpdate). */
     @Upsert
     suspend fun upsert(pack: DownloadedPackEntity)
