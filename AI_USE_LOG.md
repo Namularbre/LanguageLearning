@@ -72,7 +72,7 @@ Each entry: goal · tool + prompt · what was produced · what was accepted / re
   - Home: language chips (Anglais / Roumain / Français) above the modules, choice kept in `SavedStateHandle`; the language list is declared in `:app` only. List titles show the language ("Prononciation — Français").
   - Tests: content checks (unique ids, unique items, no cedilla in Romanian items, lessons 1–3 per language), language filtering, Home language state (37 unit tests).
 - **To check by a human:** the IPA transcriptions and the grammar explanations were written by the AI; the Romanian and English content should be reviewed by someone fluent.
-- **Accepted / rejected / modified and why:** _TODO (author)_
+- **Accepted / rejected / modified and why:** No. It's not an application for the market, it's juste a project for this module so...
 - **How I verified it:** _TODO (author). The AI ran `./gradlew assembleDebug test lintDebug assembleDebugAndroidTest` (green) and, on an API 37 emulator, read the screens with uiautomator: Home chips, French and Romanian pronunciation lists, French exercise detail, English lesson list and lesson 3 detail. Audio not listened to._
 
 ### 2026-10-28 — French lessons (draft, to be completed by the author)
@@ -82,7 +82,7 @@ Each entry: goal · tool + prompt · what was produced · what was accepted / re
 - **What was produced:** `SampleFrenchLessons` (articles and partitive, passé composé with avoir / être, negation and questions), examples translated into Romanian, comparison sections with Romanian and English; content tests extended (38 unit tests).
 - **Choice made by the AI, to confirm:** example translations in Romanian rather than English.
 - **Not done:** cloud TTS. The AI pointed out that SPEC §9.4 already plans Azure TTS with the Android engine as fallback, but that it needs an Azure resource (paid service, author's validation) and a token endpoint, since the key must never be in the APK.
-- **Accepted / rejected / modified and why:** _TODO (author)_
+- **Accepted / rejected / modified and why:** Big rollback : Cloud TTS was my idea at first but after thinking a bit, it's very wrong : I prefer somehting on phone, because it replies faster, and maybe use real voices if we want something more realistic. (should be done in French if I have time)
 - **How I verified it:** _TODO (author). The AI ran `./gradlew assembleDebug test lintDebug` (green). Not checked on the emulator; Romanian translations to be reviewed by a fluent speaker._
 
 ### 2026-10-30 — English UI, French and Romanian translations (draft, to be completed by the author)
@@ -96,7 +96,7 @@ Each entry: goal · tool + prompt · what was produced · what was accepted / re
   - Tests: `LocalizedTextTest`, content completeness in the three languages, no cedilla in any Romanian text (44 unit tests).
   - `SPEC.md`, `docs/verifications.md` and the architecture notes translated to English; `docs/comprendre/` renamed `docs/understanding/`; `ARCHITECTURE.md` gained a "UI languages" section.
 - **To check by a human:** all Romanian text (UI and content) and the English/French content were written by the AI; a fluent speaker should review them.
-- **Accepted / rejected / modified and why:** _TODO (author)_
+- **Accepted / rejected / modified and why:** Rejected : It's not a real application with real public, juste a school project.
 - **How I verified it:** _TODO (author). The AI ran `./gradlew assembleDebug test lintDebug assembleDebugAndroidTest` (green) and, on an API 37 emulator, switched the app language with `adb shell cmd locale set-app-locales` to en-US, fr-FR and ro-RO, reading Home, Romanian lesson 1 and the French pronunciation list with uiautomator in each language._
 
 ### 2026-10-31 — Reading loop: Library, Reader, reviews, progress, onboarding (draft, to be completed by the author)
@@ -112,7 +112,8 @@ Each entry: goal · tool + prompt · what was produced · what was accepted / re
   - Docs: `ARCHITECTURE.md`, `docs/understanding/reading-loop.md`, `docs/verifications.md`.
 - **Choices made by the AI, to confirm:** app name kept as "Languages"; lessons and pronunciation as Library sections; pronunciation off by default; UI language through Android's per-app language; no backdrop blur and system fonts; FSRS without a library; texts pre-tokenised; on-device TTS; no reminder (M2) and no multi-word selection; "Again" cards not shown again in the same session; old list routes left registered.
 - **To check by a human:** all texts, translations, meanings and IPA were written by the AI; the Romanian content especially needs a native speaker.
-- **Accepted / rejected / modified and why:** _TODO (author)_
+- **Accepted / rejected / modified and why:** Prononciation off by default -> Ok for the now, but I think later it should be changed. App name -> Ok for languages, Yes library containes everything except exercice. (it's the place where we prepare for quizzes after all)
+- Rejected : FSRS must be done via a lib. What an idea.
 - **How I verified it:** _TODO (author). The AI ran `./gradlew assembleDebug test lintDebug` (green) and `connectedDebugAndroidTest` on an API 37 emulator, then went through onboarding, Today, Library, Reader, Review, Progress and Settings (English and French UI) with uiautomator and screenshots. That walkthrough found and fixed four issues (status-bar overlap, long press opening the word sheet, "3 d" shown for a 4-day interval, oversized calendar squares). Not checked: audio quality, process death on the new screens, IPA on the word sheet._
 
 ### 2026-10-31 — Content as JSON language packs (draft, to be completed by the author)
@@ -126,7 +127,7 @@ Each entry: goal · tool + prompt · what was produced · what was accepted / re
   - Tests: `ContentPackParserTest`, `PackRepositoriesTest`, `PackContentTest` (replaces `SampleReadingTest` and the lesson checks).
   - Docs: `docs/understanding/content-packs.md`, `ARCHITECTURE.md`.
 - **Choices made by the AI, to confirm:** tokens stored in the pack (not resolved by the app); one file per language; assets kept in memory until Room storage in M2; pronunciation exercises left in Kotlin for now.
-- **Accepted / rejected / modified and why:** _TODO (author)_
+- **Accepted / rejected / modified and why:** Accepted : Stored in the pack, because it make less compute on phone and make the app simpler (KISS principle). 
 - **How I verified it:** _TODO (author). The AI had no Android SDK: it ran the export round trip and the new `:core:data` unit tests in a plain JVM project (21 tests green); `assembleDebug`, the Android tests and lint are left to CI._
 
 ---
